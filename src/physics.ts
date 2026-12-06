@@ -35,7 +35,7 @@ const approach = (v: number, target: number, step: number): number =>
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
 
 export function noEvents(): StepEvents {
-  return { landed: null, bounced: false, spring: false, cogs: 0, dead: null };
+  return { landed: null, bounced: false, spring: false, picked: [], dead: null };
 }
 
 // A marble standing on the floor with this index, in the middle of it.
@@ -136,10 +136,10 @@ export function stepMarble(m: Marble, tower: Tower, input: Input, dt: number): S
     ev.dead = 'spikes';
   }
 
-  for (const c of tower.cogs) {
-    if (!c.taken && Math.hypot(c.x - m.x, c.y - m.y) < R + 10) {
-      c.taken = true;
-      ev.cogs += 1;
+  for (const p of tower.pickups) {
+    if (!p.taken && Math.hypot(p.x - m.x, p.y - m.y) < R + 10) {
+      p.taken = true;
+      ev.picked.push(p.kind);
     }
   }
 

@@ -1,5 +1,5 @@
 // Draws one frame on the canvas, in the logical W x H size. y is flipped here: the world grows upwards.
-import { BELT_SPEED, GAP, H, R, W, type Floor, type Marble, type Material } from './world.ts';
+import { BELT_SPEED, GAP, H, R, W, type Floor, type Marble, type Material, type PickupKind } from './world.ts';
 import type { Tower } from './level.ts';
 import {
   DOMINOES,
@@ -42,8 +42,10 @@ export function draw(ctx: CanvasRenderingContext2D, v: View): void {
     const f = v.tower.floors[i];
     if (f !== undefined) drawFloor(ctx, f, v);
   }
-  for (const c of v.tower.cogs) {
-    if (!c.taken && c.y > v.camY - 40 && c.y < v.camY + H + 40) drawCog(ctx, c.x, screenY(v.camY, c.y), v.wall);
+  for (const p of v.tower.pickups) {
+    if (!p.taken && p.y > v.camY - 40 && p.y < v.camY + H + 40) {
+      drawPickup(ctx, p.kind, p.x, screenY(v.camY, p.y), v.wall);
+    }
   }
   drawMarble(ctx, v);
 }
@@ -155,17 +157,113 @@ function drawFloor(ctx: CanvasRenderingContext2D, f: Floor, v: View): void {
   }
 }
 
-function drawCog(ctx: CanvasRenderingContext2D, x: number, y: number, wall: number): void {
+function drawPickup(ctx: CanvasRenderingContext2D, kind: PickupKind, x: number, y: number, wall: number): void {
+  ctx.save();
+  ctx.translate(x, y);
+  if (kind === 'cog') drawCog(ctx, wall * 2 + x);
+  else if (kind === 'bear') drawBear(ctx);
+  else if (kind === 'candy') drawCandyCane(ctx);
+  else drawMistletoe(ctx);
+  ctx.restore();
+}
+
+// A brass gear, spinning.
+function drawCog(ctx: CanvasRenderingContext2D, rot: number): void {
   ctx.fillStyle = '#d4a33a';
   ctx.strokeStyle = '#7a5a1c';
   ctx.lineWidth = 1.5;
-  gear(ctx, x, y, 9, 8, wall * 2 + x);
+  gear(ctx, 0, 0, 9, 8, rot);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = '#7a5a1c';
   ctx.beginPath();
-  ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+  ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
   ctx.fill();
+}
+
+// A teddy bear with a red bow.
+function drawBear(ctx: CanvasRenderingContext2D): void {
+  ctx.fillStyle = '#a0662f';
+  ctx.beginPath();
+  ctx.ellipse(0, 4, 6.5, 7, 0, 0, Math.PI * 2); // body
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(0, -6, 6, 0, Math.PI * 2); // head
+  ctx.arc(-5.5, -11.5, 2.8, 0, Math.PI * 2); // ears
+  ctx.arc(5.5, -11.5, 2.8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#d9a66b'; // muzzle and belly
+  ctx.beginPath();
+  ctx.ellipse(0, -4, 3, 2.3, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 5, 3.6, 4.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#2b1a0e'; // eyes and nose
+  ctx.beginPath();
+  ctx.arc(-2.2, -7, 1, 0, Math.PI * 2);
+  ctx.arc(2.2, -7, 1, 0, Math.PI * 2);
+  ctx.arc(0, -4.6, 1, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#e5322f'; // bow
+  ctx.beginPath();
+  ctx.moveTo(0, -0.5);
+  ctx.lineTo(-4, -3.5);
+  ctx.lineTo(-4, 2.5);
+  ctx.moveTo(0, -0.5);
+  ctx.lineTo(4, -3.5);
+  ctx.lineTo(4, 2.5);
+  ctx.fill();
+}
+
+// A candy cane: a red stick with white stripes and a hook at the top.
+function drawCandyCane(ctx: CanvasRenderingContext2D): void {
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-5, 10);
+  ctx.lineTo(-5, -3);
+  ctx.arc(0, -3, 5, Math.PI, 0, false);
+  ctx.lineTo(5, 3);
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  ctx.setLineDash([3, 3]);
+  ctx.strokeStyle = '#e5322f';
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.lineCap = 'butt';
+}
+
+// Mistletoe: a green sprig with white berries.
+function drawMistletoe(ctx: CanvasRenderingContext2D): void {
+  ctx.strokeStyle = '#2f5e2c';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(0, 9);
+  ctx.lineTo(0, -6);
+  ctx.stroke();
+  ctx.fillStyle = '#3f8a3c';
+  for (const [lx, ly, rot] of [
+    [-4, -2, -0.5],
+    [4, -4, 0.5],
+    [-3, 3, -0.2],
+    [3, 4, 0.3],
+  ] as const) {
+    ctx.beginPath();
+    ctx.ellipse(lx, ly, 4.5, 2, rot, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#f7f9f4';
+  ctx.strokeStyle = '#8a9a8a';
+  ctx.lineWidth = 0.8;
+  for (const [bx, by] of [
+    [-1.5, -6],
+    [1.5, -6],
+    [0, -3.5],
+  ] as const) {
+    ctx.beginPath();
+    ctx.arc(bx, by, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
 }
 
 // The machine stands on the right of a station floor, above it. Its parts animate while a toy is being made.

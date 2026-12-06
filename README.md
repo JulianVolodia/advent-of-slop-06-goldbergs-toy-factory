@@ -11,7 +11,8 @@ are the red marble. Climb the tower, Icy Tower style, and every tenth floor a ma
 - **Floors** change every ten floors. Ice (10 to 19): low grip, you slide. Rubber (20 to 29): you bounce, and you can
   still jump on the way up. Conveyor belts (30 to 39): they carry you, and their arrows show the way.
 - **Spikes** end the run. A coiled **spring** on a wooden floor launches you high.
-- **Cogs** are worth points.
+- **Things to collect** hang just above the floors, and they are worth points: teddy bears (50), candy canes (20),
+  mistletoe with berries (30) and the factory's own brass cogs (10). The screen counts how many of each you have.
 - **Machines:** every tenth floor has one. A lever pulls, dominoes fall, a hammer rings a bell, and a toy drops into the
   box. The screen counts the toys and the steps each one took.
 - **Falling** out of the bottom of the screen ends the run. Press **Enter** or tap the screen to start again. The factory

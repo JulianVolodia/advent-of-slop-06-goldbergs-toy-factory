@@ -85,6 +85,11 @@ body {
   font-size: 1.4rem;
 }
 
+.hud .small {
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+}
+
 .toys {
   position: absolute;
   left: 12px;

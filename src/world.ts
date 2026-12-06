@@ -43,7 +43,12 @@ export interface Floor {
   station: boolean; // a Goldberg machine stands here
 }
 
-export interface Cog {
+// Things to collect in the air above a floor. Cogs are the factory's own parts; the rest are Christmas Eve treats.
+export type PickupKind = 'cog' | 'bear' | 'candy' | 'mistletoe';
+export const PICKUP_POINTS: Record<PickupKind, number> = { cog: 10, bear: 50, candy: 20, mistletoe: 30 };
+
+export interface Pickup {
+  kind: PickupKind;
   x: number;
   y: number;
   taken: boolean;
@@ -71,7 +76,7 @@ export interface StepEvents {
   landed: number | null; // index of a floor touched in this step
   bounced: boolean;
   spring: boolean;
-  cogs: number; // cogs collected in this step
+  picked: PickupKind[]; // pickups collected in this step
   dead: 'spikes' | null;
 }
 

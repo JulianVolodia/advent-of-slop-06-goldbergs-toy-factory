@@ -1,8 +1,10 @@
-// The tower: floors and cogs made from a seed, so the same seed always gives the same factory.
-import { W, GAP, type Cog, type Floor, type Material } from './world.ts';
+// The tower: floors and pickups made from a seed, so the same seed always gives the same factory.
+import { W, GAP, type Floor, type Material, type Pickup, type PickupKind } from './world.ts';
 
 // Every tenth floor has a Goldberg machine; the floors in between change material in bands of ten.
 export const STATION_EVERY = 10;
+// Chance that a floor has a pickup. Kinds: 35% cogs, 30% candy canes, 20% teddy bears, 15% mistletoe.
+const PICKUP_CHANCE = 0.9;
 const MATERIALS: readonly Material[] = ['wood', 'ice', 'rubber', 'belt'];
 
 export function mulberry32(seed: number): () => number {
@@ -22,7 +24,7 @@ const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.m
 export class Tower {
   readonly seed: number;
   readonly floors: Floor[] = [];
-  readonly cogs: Cog[] = [];
+  readonly pickups: Pickup[] = [];
   private readonly rng: () => number;
 
   constructor(seed: number) {
@@ -37,11 +39,18 @@ export class Tower {
     for (let i = this.floors.length; i <= index; i++) {
       const prev = this.floors[i - 1];
       if (prev === undefined) throw new Error('the tower starts at floor 0');
-      this.floors.push(this.makeFloor(i, prev));
-      if (this.rng() < 0.55) {
-        this.cogs.push({ x: 40 + this.rng() * (W - 80), y: (i - 0.5) * GAP + (this.rng() * 2 - 1) * 12, taken: false });
-      }
+      const floor = this.makeFloor(i, prev);
+      this.floors.push(floor);
+      if (this.rng() < PICKUP_CHANCE) this.pickups.push(this.makePickup(floor));
     }
+  }
+
+  // A pickup hangs just above the floor, where a marble standing on it can reach it.
+  private makePickup(floor: Floor): Pickup {
+    const roll = this.rng();
+    const kind: PickupKind = roll < 0.35 ? 'cog' : roll < 0.65 ? 'candy' : roll < 0.85 ? 'bear' : 'mistletoe';
+    const x = floor.x0 + 12 + this.rng() * Math.max(0, floor.x1 - floor.x0 - 24);
+    return { kind, x, y: floor.y + 28, taken: false };
   }
 
   private makeFloor(i: number, prev: Floor): Floor {

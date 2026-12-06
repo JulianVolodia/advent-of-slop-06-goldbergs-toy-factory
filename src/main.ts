@@ -1,5 +1,5 @@
 // Goldberg's toy factory: the page, the game loop and the screen text.
-import { FIXED_DT, GAP, H, R, W, type Camera, type Input, type Marble } from './world.ts';
+import { FIXED_DT, GAP, H, PICKUP_POINTS, R, W, type Camera, type Input, type Marble, type PickupKind } from './world.ts';
 import { Tower } from './level.ts';
 import { fellOutOfScreen, newCamera, newMarble, stepCamera, stepMarble } from './physics.ts';
 import { MACHINE_S } from './machine.ts';
@@ -36,6 +36,7 @@ ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 const floorEl = el<HTMLElement>('#floor');
 const scoreEl = el<HTMLElement>('#score');
 const toysEl = el<HTMLElement>('#toys');
+const pickupsEl = el<HTMLElement>('#pickups');
 const toastEl = el<HTMLElement>('#toast');
 const overEl = el<HTMLElement>('#over');
 const overCauseEl = el<HTMLElement>('#over-cause');
@@ -69,7 +70,8 @@ interface Run {
   time: number; // game seconds, counted while the marble is alive
   alive: boolean;
   cause: string;
-  cogs: number;
+  picked: Record<PickupKind, number>; // collected so far in this run
+  pickupPoints: number;
   toys: number;
   steps: number; // floors touched since the last toy
   lastSteps: number | null; // steps the last toy took
@@ -89,7 +91,8 @@ function newRun(): Run {
     time: 0,
     alive: true,
     cause: '',
-    cogs: 0,
+    picked: { cog: 0, bear: 0, candy: 0, mistletoe: 0 },
+    pickupPoints: 0,
     toys: 0,
     steps: 0,
     lastSteps: null,
@@ -103,7 +106,13 @@ function newRun(): Run {
 
 let run = newRun();
 
-const scoreOf = (r: Run): number => r.marble.top * 10 + r.cogs * 10 + r.toys * 100 + r.comboBonus;
+const scoreOf = (r: Run): number => r.marble.top * 10 + r.pickupPoints + r.toys * 100 + r.comboBonus;
+
+function collect(kind: PickupKind): void {
+  run.picked[kind] += 1;
+  run.pickupPoints += PICKUP_POINTS[kind];
+  if (kind === 'mistletoe') showToast('Mistletoe! Someone is standing under it.');
+}
 
 function showToast(text: string): void {
   toastEl.textContent = text;
@@ -168,7 +177,7 @@ function step(): void {
   run.tower.ensure(run.marble.top + 8);
   const input: Input = { axis: readAxis(), jumpPressed: takeJump() };
   const ev = stepMarble(run.marble, run.tower, input, FIXED_DT);
-  run.cogs += ev.cogs;
+  for (const kind of ev.picked) collect(kind);
   if (ev.landed !== null) touch(ev.landed);
   stepCamera(run.cam, run.marble, FIXED_DT);
   if (run.machine !== null && run.time - run.machine.start >= MACHINE_S) finishToy();
@@ -186,6 +195,8 @@ function updateHud(): void {
   setText(scoreEl, `Score ${scoreOf(run)}`);
   const last = run.lastSteps === null ? '' : ` (last toy: ${run.lastSteps})`;
   setText(toysEl, `Toys made: ${run.toys} · Steps per toy: ${run.steps}${last}`);
+  const p = run.picked;
+  setText(pickupsEl, `Bears ${p.bear} · Candy canes ${p.candy} · Mistletoe ${p.mistletoe} · Cogs ${p.cog}`);
   setText(bestTextEl, `Best ${best}`);
   // The floor the marble is heading for, for the browser tests.
   const bottom = m.y - R;
@@ -199,7 +210,10 @@ function updateHud(): void {
     score: scoreOf(run),
     toys: run.toys,
     steps: run.steps,
-    cogs: run.cogs,
+    cogs: run.picked.cog,
+    bears: run.picked.bear,
+    candy: run.picked.candy,
+    mistletoe: run.picked.mistletoe,
     combo: run.combo,
     x: Math.round(m.x),
     y: Math.round(m.y),
