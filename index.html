@@ -3,20 +3,58 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>My Advent of AI Slop entry</title>
-    <meta name="description" content="Made for Advent of AI Slop, December 2026." />
+    <title>Goldberg’s toy factory: a red marble climbs a machine tower, Advent of AI Slop</title>
+    <meta name="description" content="Day 6 of Advent of AI Slop: a red marble climbs a Goldberg toy factory, Icy Tower style, with ice, rubber, conveyor belts, spikes and a toy machine every ten floors." />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="My Advent of AI Slop entry" />
-    <meta property="og:description" content="Made for Advent of AI Slop, December 2026." />
+    <meta property="og:title" content="Goldberg’s toy factory" />
+    <meta property="og:description" content="A red marble climbs a Goldberg toy factory, Icy Tower style. Every tenth floor, a machine makes a toy the long way round." />
     <meta property="og:url" content="%VITE_SITE_URL%/" />
     <meta property="og:image" content="%VITE_SITE_URL%/preview.png" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="./src/style.css" />
     <script type="module" src="./src/badge.ts"></script>
     <script type="module" src="./src/main.ts"></script>
   </head>
   <body>
     <!-- day: the day of December this was made for, 1 to 24. name: the title of that day. -->
     <advent-badge day="6" name="Goldberg’s toy factory"></advent-badge>
-    <main id="app"></main>
+    <main id="app">
+      <section class="game" aria-label="Goldberg’s toy factory">
+        <aside class="intro">
+          <h1>Goldberg’s toy factory</h1>
+          <p>Santa let his friend Goldberg build a toy factory. Goldberg does not build simple things. You are the red marble. Climb the tower, Icy Tower style, and every tenth floor a machine makes a toy the long way round.</p>
+          <ul>
+            <li><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd>: roll</li>
+            <li><kbd>Space</kbd> or <kbd>W</kbd>: jump. Fast jumps go higher.</li>
+            <li>Walls bounce. Ice slides, rubber bounces, belts carry you.</li>
+            <li>Spikes kill. Cogs are worth points.</li>
+            <li><kbd>Enter</kbd> or a tap: start again after a fall.</li>
+          </ul>
+        </aside>
+        <div class="stage">
+          <canvas id="canvas" width="480" height="640" role="img" aria-label="A red marble climbs a tower of Goldberg machines"></canvas>
+          <div class="hud">
+            <p id="floor" class="big">Floor 0</p>
+            <p id="score">Score 0</p>
+          </div>
+          <button id="best" class="best" type="button">
+            <span class="best-fill" aria-hidden="true"></span>
+            <span id="best-text">Best 0</span>
+          </button>
+          <p id="toys" class="toys">Toys made: 0 · Steps per toy: 0</p>
+          <p id="toast" class="toast" role="status" aria-live="polite"></p>
+          <div id="over" class="over" hidden>
+            <p class="over-title">Splat!</p>
+            <p id="over-cause"></p>
+            <p class="over-hint">Press Enter or tap here to try again</p>
+          </div>
+        </div>
+        <div class="controls" aria-label="Touch controls">
+          <button type="button" data-control="left" aria-label="Move left">←</button>
+          <button type="button" data-control="jump" aria-label="Jump">Jump</button>
+          <button type="button" data-control="right" aria-label="Move right">→</button>
+        </div>
+      </section>
+    </main>
   </body>
 </html>

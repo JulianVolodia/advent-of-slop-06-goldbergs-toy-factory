@@ -1,29 +1,37 @@
-# My Advent of AI Slop entry
+# Goldberg’s toy factory
 
-A template for [Advent of AI Slop](https://advent-of-slop.quesma.com): one small web page a day, 1 to 24 December
-2026, built with any AI tool and published on your own GitHub Pages. One copy of this template per day.
+Day 6 of [Advent of AI Slop](https://advent-of-slop.quesma.com): Santa let his friend Goldberg build a toy factory. You
+are the red marble. Climb the tower, Icy Tower style, and every tenth floor a machine makes a toy the long way round.
 
-1. **Use this template** (the green button above) to make your own copy. Owner: you. Visibility: public. Name: the
-   one shown behind the day's door, such as `advent-of-slop-01-living-fishtank`.
-2. Switch on publishing, as below.
-3. Tell your coding agent what you want to build, and give it the instructions shown next to the day's idea.
+## How to play
 
-## Publishing
+- **Roll:** the left and right arrows, or A and D. In the air you steer, but more slowly.
+- **Jump:** Space or W. The faster you roll, the higher you jump, so a fast jump can skip a floor (a combo).
+- **Walls** bounce you back.
+- **Floors** change every ten floors. Ice (10 to 19): low grip, you slide. Rubber (20 to 29): you bounce, and you can
+  still jump on the way up. Conveyor belts (30 to 39): they carry you, and their arrows show the way.
+- **Spikes** end the run. A coiled **spring** on a wooden floor launches you high.
+- **Cogs** are worth points.
+- **Machines:** every tenth floor has one. A lever pulls, dominoes fall, a hammer rings a bell, and a toy drops into the
+  box. The screen counts the toys and the steps each one took.
+- **Falling** out of the bottom of the screen ends the run. Press **Enter** or tap the screen to start again. The factory
+  stays the same.
+- **Best score** is kept in the browser. Hold the Best pill for a moment to clear it.
+- **Same factory twice:** add `?seed=1` (any number) to the address. Without it, each visit gets a new factory.
 
-Every push to `main` publishes the page at `https://<you>.github.io/<repository>/`. GitHub needs it switched on
-once per repository:
+## Sources
 
-- **Settings > Pages > Source: GitHub Actions**
-- or, with the GitHub CLI: `gh api -X POST "repos/{owner}/{repo}/pages" -f build_type=workflow`
+None. The factory, the marble and the machines are drawn with the canvas and CSS. No pictures, sounds or data come
+from elsewhere.
 
-If a "Publish" run failed before that, open it in the **Actions** tab and press **Re-run all jobs**.
+## How it was made
 
-## More
+Built with Claude Code, using Claude Haiku 5.5 (`claude-haiku-5-5`). Tokens used: not measured.
 
-Step by step, from no GitHub account at all: [how to start](https://advent-of-slop.quesma.com/start/).
+The physics is hand-written, with no physics engine. The tower is generated from a seed. Simple bots, run in Node, checked
+that the tower can be climbed.
 
-It is Vite and TypeScript with pnpm, and a workflow that publishes every push to `main`. What you build is yours
-to choose. Details for you and your agent: [AGENTS.md](AGENTS.md).
+## Commands
 
 ```sh
 pnpm install
